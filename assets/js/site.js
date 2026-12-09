@@ -1,10 +1,5 @@
 import { TARGETS, detect, mismatch, recommended } from "./platform.js";
-
-// Installers are attached to GitHub Releases of this repository under fixed names, so
-// ".../releases/latest/download/<name>" always points at the newest version.
-const REPO = "shivermare-art/classtrack";
-const RELEASES = `https://github.com/${REPO}/releases`;
-const latestUrl = (asset) => `${RELEASES}/latest/download/${asset}`;
+import { RELEASES, assetMeta, latestUrl, loadRelease } from "./release.js";
 
 // ------------------------------------------------------------------ detection
 
@@ -31,56 +26,12 @@ async function visitor() {
 
 // ------------------------------------------------------------------ release info
 
-function formatSize(bytes) {
-  return `${Math.round(bytes / 1e6)} MB`;
-}
-
-// release.json is written when the site is published (see .github/workflows/pages.yml), so visitors
-// do not use up GitHub's API limit of 60 requests an hour per network. The API is the fallback.
-async function fetchRelease() {
-  try {
-    const r = await fetch("release.json", { cache: "no-cache" });
-    if (r.ok) return await r.json();
-  } catch {
-    /* not published yet: ask GitHub */
-  }
-  const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
-    headers: { Accept: "application/vnd.github+json" },
-  });
-  return r.ok ? r.json() : null;
-}
-
-async function loadRelease() {
-  try {
-    const rel = await fetchRelease();
-    if (!rel || !rel.tag_name) return null;
-    return {
-      version: (rel.tag_name || "").replace(/^v|^desktop-v/, ""),
-      date: rel.published_at ? new Date(rel.published_at) : null,
-      assets: new Map((rel.assets || []).map((a) => [a.name, a])),
-    };
-  } catch {
-    return null; // offline or rate-limited: the fixed "latest" links still work
-  }
-}
-
 function applyRelease(release) {
   for (const a of document.querySelectorAll("[data-asset]")) {
     const name = a.dataset.asset;
     const meta = a.parentElement.querySelector("[data-meta]");
     a.href = latestUrl(name);
-    if (!release) continue;
-    const asset = release.assets.get(name);
-    if (asset) {
-      a.href = asset.browser_download_url;
-      meta.textContent = `Version ${release.version} · ${formatSize(asset.size)}`;
-    } else {
-      // Not built for this release yet: never send people to a missing file.
-      a.setAttribute("aria-disabled", "true");
-      a.removeAttribute("href");
-      a.textContent = "Coming soon";
-      meta.textContent = "Not available in this version yet";
-    }
+    if (release) meta.textContent = assetMeta(release, name);
   }
   const line = document.querySelector("[data-release-line]");
   if (release && release.version && line) {
@@ -94,7 +45,7 @@ function applyRelease(release) {
 
 function startDownload(target) {
   const a = document.querySelector(`[data-target="${target}"][data-asset]`);
-  if (!a || a.getAttribute("aria-disabled") === "true") {
+  if (!a) {
     document.getElementById("download").scrollIntoView();
     return;
   }
@@ -148,7 +99,7 @@ function confirmMismatch(target, problem) {
 function wireClicks(device) {
   document.addEventListener("click", (e) => {
     const el = e.target.closest("[data-target]");
-    if (!el || el.getAttribute("aria-disabled") === "true") return;
+    if (!el) return;
     const target = el.dataset.target;
     const problem = mismatch(target, device);
     if (problem) {
