@@ -3,8 +3,14 @@
 	root * /srv
 	encode gzip
 	file_server
-	header /release.json Cache-Control "no-cache"
-	header /assets/* Cache-Control "public, max-age=3600"
+
+	# File names carry no version, so pages, scripts, styles and release.json are checked with the
+	# server on every load (a cheap "not modified" answer); only fonts and images are kept for an hour.
+	@longlived path /assets/fonts/* /assets/img/*
+	@revalidate not path /assets/fonts/* /assets/img/*
+	header @longlived Cache-Control "public, max-age=3600"
+	header @revalidate Cache-Control "no-cache"
+
 	header {
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin

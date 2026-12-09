@@ -8,8 +8,9 @@ function formatSize(bytes) {
   return `${Math.round(bytes / 1e6)} MB`;
 }
 
-// release.json is written when the site is published (see .github/workflows/pages.yml), so visitors
-// do not use up GitHub's API limit of 60 requests an hour per network. The API is the fallback.
+// release.json is written when the site is published on GitHub Pages (see .github/workflows/pages.yml)
+// and kept up to date by railway/start.sh on Railway, so visitors do not use up GitHub's API limit of
+// 60 requests an hour per network. The API is the fallback.
 async function fetchRelease(fetchFn) {
   try {
     const r = await fetchFn("release.json", { cache: "no-cache" });
