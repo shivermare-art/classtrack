@@ -36,4 +36,10 @@ python3 -m http.server 8642
 
 Pushes to `main` run the tests and deploy to GitHub Pages (`.github/workflows/pages.yml`).
 
+### Railway
+
+The same site also runs on Railway from the `Dockerfile` (settings in `railway.json`): Caddy serves the files (`railway/Caddyfile`), and `railway/start.sh` refreshes `release.json` from the latest GitHub release every 10 minutes, so a new release appears there without a redeploy.
+Deploy with `railway up` from this folder, or connect the repository in Railway to deploy every push to `main`.
+Run it locally with `docker build -t classtrack-site . && docker run -p 8080:8080 classtrack-site`.
+
 Inter font: SIL Open Font License, see `assets/fonts/OFL.txt`.

@@ -1,0 +1,12 @@
+# Railway sets PORT; 8080 is for running the image locally.
+:{$PORT:8080} {
+	root * /srv
+	encode gzip
+	file_server
+	header /release.json Cache-Control "no-cache"
+	header /assets/* Cache-Control "public, max-age=3600"
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}
