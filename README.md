@@ -1,8 +1,8 @@
 # ClassTrack downloads
 
-The download website for ClassTrack, attendance and parent alerts for coaching institutes and home tutors: https://purnendusinha24-design.github.io/classtrack/
+The download website for ClassTrack, attendance and parent alerts for coaching institutes and home tutors: https://shivermare-art.github.io/classtrack/
 
-Installers are attached to this repository's [Releases](https://github.com/purnendusinha24-design/classtrack/releases).
+Installers are attached to this repository's [Releases](https://github.com/shivermare-art/classtrack/releases).
 The program's source code is kept in a separate private repository; this repository holds only the website and the published installers.
 
 ## The website
