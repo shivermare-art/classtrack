@@ -41,6 +41,17 @@ jobs:
           mkdir _site
           cp -r index.html connect assets _site/
           touch _site/.nojekyll
+      # The page reads the latest version and file sizes from this file. Asking GitHub's API from
+      # the browser instead is limited to 60 requests an hour per network, which a busy institute
+      # (or repeated checks) can use up. desktop/scripts/publish_release.py in the app repository
+      # re-runs this workflow after each release, so the file stays current.
+      - name: Latest release info
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/releases/latest" \
+            --jq '{tag_name, published_at, assets: [.assets[] | {name, size}]}' > _site/release.json \
+            || rm -f _site/release.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

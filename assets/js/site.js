@@ -35,13 +35,25 @@ function formatSize(bytes) {
   return `${Math.round(bytes / 1e6)} MB`;
 }
 
+// release.json is written when the site is published (see .github/workflows/pages.yml), so visitors
+// do not use up GitHub's API limit of 60 requests an hour per network. The API is the fallback.
+async function fetchRelease() {
+  try {
+    const r = await fetch("release.json", { cache: "no-cache" });
+    if (r.ok) return await r.json();
+  } catch {
+    /* not published yet: ask GitHub */
+  }
+  const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
+    headers: { Accept: "application/vnd.github+json" },
+  });
+  return r.ok ? r.json() : null;
+}
+
 async function loadRelease() {
   try {
-    const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
-      headers: { Accept: "application/vnd.github+json" },
-    });
-    if (!r.ok) return null;
-    const rel = await r.json();
+    const rel = await fetchRelease();
+    if (!rel || !rel.tag_name) return null;
     return {
       version: (rel.tag_name || "").replace(/^v|^desktop-v/, ""),
       date: rel.published_at ? new Date(rel.published_at) : null,

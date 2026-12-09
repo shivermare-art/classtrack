@@ -22,7 +22,8 @@ Plain HTML, CSS and JavaScript with no build step.
 
 Run the tests with `node --test tests/*.test.mjs`.
 
-The page reads the latest release from the GitHub API to show the version and file sizes, and disables a download that the release does not contain.
+The page shows the latest version and file sizes from `release.json`, which the Pages workflow writes from the latest release when it publishes the site (the app repository's `publish_release.py` re-runs it after each release); it asks the GitHub API only if that file is missing, because the API allows 60 requests an hour per network.
+A download that the release does not contain is disabled.
 Download links use fixed asset names (`ClassTrack-macOS-AppleSilicon.dmg`, `ClassTrack-macOS-Intel.dmg`, `ClassTrack-Windows-x64-setup.exe`), so publishing a new release updates the site without editing it.
 
 Preview locally:
