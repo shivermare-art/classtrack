@@ -2,7 +2,7 @@ import { TARGETS, detect, mismatch, recommended } from "./platform.js";
 
 // Installers are attached to GitHub Releases of this repository under fixed names, so
 // ".../releases/latest/download/<name>" always points at the newest version.
-const REPO = "purnendusinha24-design/classtrack";
+const REPO = "shivermare-art/classtrack";
 const RELEASES = `https://github.com/${REPO}/releases`;
 const latestUrl = (asset) => `${RELEASES}/latest/download/${asset}`;
 
