@@ -5,9 +5,8 @@
 # signing in and Railway shares its outgoing addresses between projects. A failed refresh keeps the
 # previous file; with no file at all the page asks GitHub itself, and the refresh is retried every
 # 30 seconds instead of every 10 minutes.
-REPO="${RELEASES_REPO:-shivermare-art/classtrack}"
-RELEASE_JSON_URL="${RELEASE_JSON_URL:-https://shivermare-art.github.io/classtrack/release.json}"
-API_URL="https://api.github.com/repos/$REPO/releases/latest"
+PAGES_URL="https://shivermare-art.github.io/classtrack/release.json"
+API_URL="https://api.github.com/repos/shivermare-art/classtrack/releases/latest"
 
 fetch() {
 	if ! wget -q -T 20 -O /tmp/release.json "$1"; then
@@ -22,7 +21,7 @@ fetch() {
 }
 
 refresh() {
-	fetch "$RELEASE_JSON_URL" || fetch "$API_URL" ||
+	fetch "$PAGES_URL" || fetch "$API_URL" ||
 		echo "release.json: refresh failed, keeping the previous file if there is one" >&2
 }
 

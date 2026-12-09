@@ -39,7 +39,7 @@ Pushes to `main` run the tests and deploy to GitHub Pages (`.github/workflows/pa
 ### Railway
 
 The same site also runs on Railway from the `Dockerfile` (settings in `railway.json`): Caddy serves the files (`railway/Caddyfile`), and `railway/start.sh` refreshes `release.json` every 10 minutes, so a new release appears there without a redeploy.
-It copies the file from the GitHub Pages site (set `RELEASE_JSON_URL` to use another address) and asks GitHub's API only if that fails.
+It copies the file from the GitHub Pages site and asks GitHub's API only if that fails.
 Failed refreshes are logged, and while there is no file yet it retries every 30 seconds.
 Pages, scripts, styles and `release.json` are served with `Cache-Control: no-cache`; fonts and images are cached for an hour.
 Deploy with `railway up` from this folder, or connect the repository in Railway to deploy every push to `main`.
