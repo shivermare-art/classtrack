@@ -52,7 +52,7 @@ jobs:
           gh api "repos/${{ github.repository }}/releases/latest" \
             --jq '{tag_name, published_at, assets: [.assets[] | {name, size}]}' > _site/release.json \
             || rm -f _site/release.json
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
       - id: deployment
