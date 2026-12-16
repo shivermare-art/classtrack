@@ -126,7 +126,7 @@ function personalize(device) {
     b.textContent = `${/^[AEIOU]/i.test(device.name) ? "an" : "a"} ${device.name}`;
     note.append(b);
     if (device.device !== "computer") note.append(`. ClassTrack installs on a computer; your ${device.device} connects to it.`);
-    else if (!best) note.append(". ClassTrack is available for Windows and Mac.");
+    else if (!best) note.append(". ClassTrack is available for Windows.");
   }
 
   if (best) {

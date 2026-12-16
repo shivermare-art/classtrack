@@ -69,12 +69,12 @@ test("computers", () => {
   assert.equal(detect({ userAgent: "curl/8" }).os, "unknown");
 });
 
-test("Mac processor: only reported by Chromium, otherwise unknown", () => {
-  assert.equal(detect({ userAgent: UA.macChrome, arch: "arm" }).arch, "arm");
-  assert.equal(detect({ userAgent: UA.macChrome, arch: "x86" }).arch, "x86");
-  assert.equal(detect({ userAgent: UA.macSafari }).arch, null);
-  assert.equal(recommended(detect({ userAgent: UA.macChrome, arch: "x86" })), "mac-intel");
-  assert.equal(recommended(detect({ userAgent: UA.macSafari })), "mac-arm"); // most Macs sold since 2020
+test("Mac detected but no download offered", () => {
+  assert.equal(detect({ userAgent: UA.macChrome, arch: "arm" }).os, "mac");
+  assert.equal(detect({ userAgent: UA.macChrome, arch: "x86" }).os, "mac");
+  assert.equal(detect({ userAgent: UA.macSafari }).os, "mac");
+  assert.equal(recommended(detect({ userAgent: UA.macChrome, arch: "x86" })), null);
+  assert.equal(recommended(detect({ userAgent: UA.macSafari })), null);
 });
 
 test("Android phone choosing the iPhone version is warned, and pointed to Android", () => {
@@ -99,13 +99,13 @@ test("iPad counts as Apple for the phone steps", () => {
   const d = detect({ userAgent: UA.ipadOS, platform: "MacIntel", maxTouchPoints: 5 });
   assert.equal(mismatch("iphone", d), null);
   assert.equal(mismatch("android", d).suggest, "iphone");
-  assert.ok(mismatch("mac-arm", d), "an iPad cannot install the Mac program");
+  assert.ok(mismatch("windows", d), "an iPad cannot install the Windows program");
 });
 
 test("phones trying to download computer programs are warned", () => {
   for (const ua of [UA.androidChrome, UA.iphoneSafari]) {
     const d = detect({ userAgent: ua, maxTouchPoints: 5 });
-    for (const target of ["windows", "mac-arm", "mac-intel"]) {
+    for (const target of ["windows"]) {
       const m = mismatch(target, d);
       assert.ok(m, `${target} on ${ua}`);
       assert.match(m.title, /computers/);
@@ -113,20 +113,12 @@ test("phones trying to download computer programs are warned", () => {
   }
 });
 
-test("computers: wrong operating system and wrong Mac processor", () => {
+test("computers: wrong operating system", () => {
   const win = detect({ userAgent: UA.windowsChrome });
   assert.equal(mismatch("windows", win), null);
-  assert.equal(mismatch("mac-arm", win).suggest, "windows");
 
   const macUnknown = detect({ userAgent: UA.macSafari });
-  assert.equal(mismatch("mac-arm", macUnknown), null);
-  assert.equal(mismatch("mac-intel", macUnknown), null, "cannot tell the processor: no warning");
-  assert.equal(mismatch("windows", macUnknown).suggest, "mac-arm");
-
-  const intel = detect({ userAgent: UA.macChrome, arch: "x86" });
-  assert.equal(mismatch("mac-arm", intel).suggest, "mac-intel");
-  const arm = detect({ userAgent: UA.macChrome, arch: "arm" });
-  assert.equal(mismatch("mac-intel", arm).suggest, "mac-arm");
+  assert.equal(mismatch("windows", macUnknown).suggest, null);
 
   assert.equal(mismatch("windows", detect({ userAgent: UA.chromebook })).suggest, null);
 });
@@ -139,7 +131,7 @@ test("computers may read the phone steps (an admin setting up teachers)", () => 
 
 test("unknown devices never get a warning", () => {
   const d = detect({ userAgent: "" });
-  for (const t of ["windows", "mac-arm", "mac-intel", "iphone", "android"]) assert.equal(mismatch(t, d), null);
+  for (const t of ["windows", "iphone", "android"]) assert.equal(mismatch(t, d), null);
 });
 
 function pick(d) {

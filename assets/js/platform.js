@@ -4,15 +4,12 @@
 /** Download targets offered on the page. */
 export const TARGETS = {
   windows: { label: "Windows", kind: "computer", os: "windows" },
-  "mac-arm": { label: "Mac with Apple Silicon (M1 or newer)", kind: "computer", os: "mac", arch: "arm" },
-  "mac-intel": { label: "Mac with an Intel processor", kind: "computer", os: "mac", arch: "x86" },
   iphone: { label: "iPhone and iPad", kind: "phone", os: "ios" },
   android: { label: "Android", kind: "phone", os: "android" },
 };
 
 const OS_NAMES = {
   windows: "Windows computer",
-  mac: "Mac",
   ios: "iPhone",
   ipad: "iPad",
   android: "Android phone",
@@ -71,15 +68,13 @@ export function detect({ userAgent = "", platform = "", maxTouchPoints = 0, uaDa
   let name = OS_NAMES[os];
   if (os === "ios" && device === "tablet") name = OS_NAMES.ipad;
   if (os === "android" && device === "tablet") name = OS_NAMES["android-tablet"];
-  if (os === "mac" && cpu === "arm") name = "Mac with Apple Silicon";
-  if (os === "mac" && cpu === "x86") name = "Mac with an Intel processor";
+  if (os === "mac") name = "Mac";
   return { os, device, arch: cpu, name };
 }
 
 /** The download that fits this visitor best, or null when nothing fits (e.g. Linux). */
 export function recommended(d) {
   if (d.os === "windows") return "windows";
-  if (d.os === "mac") return d.arch === "x86" ? "mac-intel" : "mac-arm";
   if (d.os === "ios") return "iphone";
   if (d.os === "android") return "android";
   return null;
@@ -124,39 +119,16 @@ export function mismatch(target, d) {
       title: "This program is for computers",
       message:
         `You are using ${youHave}. The ${t.label} program cannot be installed on it. ` +
-        `ClassTrack runs on a Windows computer or a Mac at your institute or home, ` +
+        `ClassTrack runs on a Windows computer at your institute or home, ` +
         `and phones connect to it over Wi-Fi.`,
       suggest,
     };
   }
-  if (d.os === "chromeos" || d.os === "linux") {
+  if (d.os !== "windows") {
     return {
       title: `This is the ${t.label} version`,
-      message: `You are using ${youHave}. ClassTrack is available for Windows and Mac only, so this download will not install here.`,
+      message: `You are using ${youHave}. ClassTrack is available for Windows only, so this download will not install here.`,
       suggest: null,
-    };
-  }
-  if (t.os !== d.os) {
-    return {
-      title: `This is the ${t.label} version`,
-      message: `You are using ${youHave}. The ${t.label} version will not install on it.`,
-      suggest,
-    };
-  }
-  if (t.os === "mac" && d.arch && t.arch !== d.arch) {
-    if (t.arch === "arm") {
-      return {
-        title: "This version needs Apple Silicon",
-        message: "Your Mac has an Intel processor, so the Apple Silicon version will not open on it.",
-        suggest: "mac-intel",
-      };
-    }
-    return {
-      title: "There is a better version for your Mac",
-      message:
-        "Your Mac has Apple Silicon. The Intel version would run more slowly through Rosetta; " +
-        "the Apple Silicon version is made for your Mac.",
-      suggest: "mac-arm",
     };
   }
   return null;
