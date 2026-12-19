@@ -139,7 +139,7 @@ function personalize(device) {
       card.parentElement.prepend(card);
       for (const cta of document.querySelectorAll("[data-hero-cta]")) {
         cta.href = "#download";
-        cta.textContent = cta.classList.contains("btn-small") ? "Download" : `Download for ${best === "windows" ? "Windows" : "Mac"}`;
+        cta.textContent = cta.classList.contains("btn-small") ? "Download" : "Download for Windows";
       }
     } else {
       document.querySelector(`.pick[data-target="${best}"] .pick-badge`).hidden = false;

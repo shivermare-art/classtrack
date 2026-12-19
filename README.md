@@ -26,7 +26,8 @@ Run the tests with `node --test tests/*.test.mjs`.
 
 The page shows the latest version and file sizes from `release.json`, which the Pages workflow writes from the latest release when it publishes the site (the app repository's `publish_release.py` re-runs it after each release); it asks the GitHub API only if that file is missing or has no version, because the API allows 60 requests an hour per network.
 That information is used only for the version, date and file sizes: a download is never hidden or disabled because of it, and a file missing from it just shows no size.
-Download links use fixed asset names (`ClassTrack-macOS-AppleSilicon.dmg`, `ClassTrack-macOS-Intel.dmg`, `ClassTrack-Windows-x64-setup.exe`), so publishing a new release updates the site without editing it.
+ClassTrack is offered for Windows only (macOS is no longer offered; Mac visitors are told so).
+The download link uses a fixed asset name (`ClassTrack-Windows-x64-setup.exe`), so publishing a new release updates the site without editing it.
 
 Preview locally:
 
