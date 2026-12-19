@@ -212,8 +212,7 @@ b { font-weight: 600; }
 .dl-icon { width: 34px; height: 34px; fill: var(--fg); margin-bottom: 16px; }
 .dl-req { margin-top: 6px; color: var(--muted); font-size: 14px; flex: 1; }
 .dl-btn { margin-top: 20px; width: 100%; }
-.dl:not(.is-recommended) .dl-btn { background: transparent; color: var(--fg); border-color: var(--border); }
-.dl:not(.is-recommended) .dl-btn:hover { background: var(--accent); }
+/* Windows is the only download, so its button is always the solid primary one, for every visitor. */
 .dl-meta { margin-top: 10px; font-size: 13px; color: var(--muted); text-align: center; min-height: 1.6em; }
 @media (max-width: 920px) { .downloads { grid-template-columns: 1fr; max-width: 520px; } }
 
